@@ -1,55 +1,20 @@
 spring:
   application:
     name: property-service
-  r2dbc:
-    url: r2dbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5436}/${DB_NAME:platform_property}
-    username: ${DB_USERNAME:restaurant-ktv-platform}
-    password: ${DB_PASSWORD:Pisethjavaschool#2026}
-  liquibase:
-    enabled: true
-    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5436}/${DB_NAME:platform_property}
-    user: ${DB_USERNAME:restaurant-ktv-platform}
-    password: ${DB_PASSWORD:Pisethjavaschool#2026}
-    change-log: classpath:db/changelog/db.changelog-master.yml
-  security:
-    oauth2:
-      resourceserver:
-        jwt:
-          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:9292/realms/restaurant-ktv-platform}
-          jwk-set-uri: ${KEYCLOAK_JWK_SET_URI:http://localhost:9292/realms/restaurant-ktv-platform/protocol/openid-connect/certs}
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+  config:
+    import: "configserver:${CONFIG_SERVER_URL:http://localhost:8888}"
   cloud:
-    consul:
-      host: localhost
-      port: 8600
-      discovery:
-        enabled: true
-        register: true
-        health-check-path: /actuator/health
-        health-check-interval: 10s
-
-management:
-  endpoints:
-    web:
-      exposure:
-        include: health,info
-  endpoint:
-    health:
-      probes:
-        enabled: true
-server:
-  port: ${SERVER_PORT:8068}
-
-
-logging:
-  level:
-    com.pisethjavaschool.property: INFO
-# Enable the privileged property-owner client only for the registration orchestrator.
-platform.clients.property-owner.provisioning.enabled: false
-platform.clients.access-control.provisioning.enabled: false
-
-platform:
-  clients:
-    property-owner:
-      base-url: ${PROPERTY_OWNER_SERVICE_URL:http://localhost:8069}
-    access-control:
-      base-url: ${ACCESS_CONTROL_SERVICE_URL:http://localhost:8097}		
+    config:
+      username: ${CONFIG_SERVER_USERNAME}
+      password: ${CONFIG_SERVER_PASSWORD}
+      label: ${CONFIG_SERVER_LABEL:main}
+      fail-fast: true
+      request-connect-timeout: 3000
+      request-read-timeout: 10000
+      retry:
+        max-attempts: 6
+        initial-interval: 1000
+        max-interval: 5000
+        multiplier: 1.5
